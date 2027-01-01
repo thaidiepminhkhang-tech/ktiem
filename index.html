@@ -1,1069 +1,912 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sổ Tiết Kiệm 2027</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Smooth custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* Hide scrollbar on horizontal month strip */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Split badge animation */
-        .day-cell {
-            transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-        }
-        .day-cell:active {
-            transform: scale(0.95);
-        }
-        @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.95) translateY(8px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .modal-animate {
-            animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sổ Tiết Kiệm 2027</title>
+
+  <!-- Cấu hình hiển thị như app độc lập trên iPhone / Android -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sổ 2027" />
+  <meta name="theme-color" content="#0ea5e9" />
+
+  <!-- Icon xanh-ngọc tự động cho màn hình chính iPhone -->
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='118' font-size='88' text-anchor='middle' fill='white' font-family='-apple-system,Arial,sans-serif' font-weight='700'%3E%E2%82%AB%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bank: #2563eb;
+      --bank-bg: #dbeafe;
+      --cash: #059669;
+      --cash-bg: #d1fae5;
+      --accent: #0ea5e9;
+      --today: #f59e0b;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(14, 165, 233, 0.25);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .view-switch {
+      display: flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .view-switch button {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .view-switch button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .stat-card.full {
+      grid-column: span 2;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .bank-text { color: var(--bank); }
+    .cash-text { color: var(--cash); }
+
+    .progress-wrap {
+      margin-top: 8px;
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--bank), var(--cash));
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Month Navigation */
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .month-nav h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .nav-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-icon {
+      border: 1px solid var(--border);
+      background: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-today {
+      border: 1px solid #fcd34d;
+      background: #fef3c7;
+      color: #b45309;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Brush toolbar */
+    .brush-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .brush-btn {
+      flex: 1 1 auto;
+      border: none;
+      background: transparent;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .brush-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.bank { background: var(--bank); }
+    .dot.cash { background: var(--cash); }
+
+    /* Calendar */
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .weekdays .sat { color: var(--bank); }
+    .weekdays .sun { color: #ef4444; }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .day-cell {
+      aspect-ratio: 1 / 1.15;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+    .day-cell:active {
+      transform: scale(0.95);
+    }
+    .day-cell.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+    .day-cell.today {
+      border: 2px solid var(--today);
+    }
+    .day-cell.has-bank {
+      background: var(--bank-bg);
+      border-color: #93c5fd;
+    }
+    .day-cell.has-cash {
+      background: var(--cash-bg);
+      border-color: #6ee7b7;
+    }
+    .day-cell.has-both {
+      background: linear-gradient(135deg, var(--bank-bg) 50%, var(--cash-bg) 50%);
+      border-color: #60a5fa;
+    }
+
+    .day-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .day-cell.today .day-num {
+      background: var(--today);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 12px;
+    }
+    .markers {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      min-height: 10px;
+    }
+
+    /* Year Overview */
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .mini-month {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .mini-month-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .mini-dots {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .mini-dot {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      background: #f1f5f9;
+    }
+    .mini-dot.empty { background: transparent; }
+    .mini-dot.bank { background: var(--bank); }
+    .mini-dot.cash { background: var(--cash); }
+    .mini-dot.both { background: linear-gradient(135deg, var(--bank) 50%, var(--cash) 50%); }
+
+    /* Footer Actions */
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-sec {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger {
+      border-color: #fecaca;
+      color: #dc2626;
+      background: #fef2f2;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal h3 {
+      margin: 0 0 12px 0;
+      font-size: 17px;
+    }
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .toggle-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .toggle-btn.bank.active {
+      border-color: var(--bank);
+      background: var(--bank-bg);
+      color: var(--bank);
+    }
+    .toggle-btn.cash.active {
+      border-color: var(--cash);
+      background: var(--cash-bg);
+      color: var(--cash);
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-primary {
+      flex: 1;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
-
-    <!-- Top Navigation Header -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <!-- Brand -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
-                    <!-- Piggy Bank / Savings SVG Icon -->
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
-                        <path d="M2 9v1c0 1.1.9 2 2 2h1"/>
-                        <path d="M16 11h.01"/>
-                    </svg>
-                </div>
-                <div class="truncate">
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight truncate">
-                        Sổ Tiết Kiệm 2027
-                    </h1>
-                    <p class="text-xs text-slate-500 font-medium hidden sm:block">
-                        Theo dõi từng ngày • Chuyển khoản &amp; Tiền mặt
-                    </p>
-                </div>
-            </div>
-
-            <!-- View Switcher Tabs -->
-            <div class="flex items-center bg-slate-100 p-1 rounded-xl shrink-0">
-                <button id="tab-month" onclick="switchView('month')"
-                    class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
-                    </svg>
-                    <span>Theo tháng</span>
-                </button>
-                <button id="tab-year" onclick="switchView('year')"
-                    class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>
-                    </svg>
-                    <span class="hidden xs:inline">Cả năm</span>
-                    <span class="xs:hidden">2027</span>
-                </button>
-            </div>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">₫</div>
+        <div>
+          <h1>Sổ Tiết Kiệm 2027</h1>
+          <p>Theo dõi từng ngày</p>
         </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-
-        <!-- ==================== MONTHLY VIEW ==================== -->
-        <section id="view-month" class="space-y-6">
-
-            <!-- Month Navigation Strip -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-2 sm:p-3 flex items-center gap-2">
-                <button onclick="changeMonth(-1)" aria-label="Tháng trước"
-                    class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-600 shrink-0 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-
-                <div id="month-pills" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-1">
-                    <!-- Month pills rendered by JS -->
-                </div>
-
-                <button onclick="changeMonth(1)" aria-label="Tháng sau"
-                    class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-600 shrink-0 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                </button>
-            </div>
-
-            <!-- Summary Statistics Cards (Current Month) -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <!-- Card 1: Total Days Marked -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tổng ngày tiết kiệm</p>
-                            <div class="mt-1.5 flex items-baseline gap-1.5">
-                                <span id="stat-total-days" class="text-3xl font-extrabold text-slate-900">0</span>
-                                <span id="stat-days-in-month" class="text-sm font-medium text-slate-400">/ 31 ngày</span>
-                            </div>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="mt-4">
-                        <div class="flex justify-between text-xs font-medium text-slate-500 mb-1.5">
-                            <span>Tiến độ tháng</span>
-                            <span id="stat-progress-pct" class="text-indigo-600 font-bold">0%</span>
-                        </div>
-                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                            <div id="stat-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                        <p id="stat-month-total-vnd" class="mt-2 text-xs font-semibold text-slate-600 hidden"></p>
-                    </div>
-                </div>
-
-                <!-- Card 2: Chuyển khoản (Bank Transfer) -->
-                <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
-                    <div class="flex items-start justify-between gap-2 relative">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Chuyển khoản</p>
-                            <div class="mt-1.5 flex items-baseline gap-1.5">
-                                <span id="stat-transfer-days" class="text-3xl font-extrabold text-blue-700">0</span>
-                                <span class="text-sm font-medium text-slate-400">ngày</span>
-                            </div>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="mt-4 relative flex items-center justify-between text-xs">
-                        <span class="inline-flex items-center gap-1.5 font-medium text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">
-                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                            Đánh dấu xanh dương
-                        </span>
-                        <span id="stat-transfer-vnd" class="font-bold text-blue-700"></span>
-                    </div>
-                </div>
-
-                <!-- Card 3: Tiền mặt (Cash) -->
-                <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
-                    <div class="flex items-start justify-between gap-2 relative">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Tiền mặt</p>
-                            <div class="mt-1.5 flex items-baseline gap-1.5">
-                                <span id="stat-cash-days" class="text-3xl font-extrabold text-emerald-700">0</span>
-                                <span class="text-sm font-medium text-slate-400">ngày</span>
-                            </div>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="mt-4 relative flex items-center justify-between text-xs">
-                        <span class="inline-flex items-center gap-1.5 font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            Đánh dấu xanh lá
-                        </span>
-                        <span id="stat-cash-vnd" class="font-bold text-emerald-700"></span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Calendar Card -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <!-- Calendar Toolbar: Title + Mode Selector -->
-                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex items-center justify-between lg:justify-start gap-3">
-                        <div>
-                            <h2 id="calendar-title" class="text-xl sm:text-2xl font-bold text-slate-900">Tháng 1, 2027</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Chạm vào ngày để đánh dấu theo chế độ đang chọn</p>
-                        </div>
-                        <button onclick="goToToday()"
-                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition shrink-0">
-                            Hôm nay (1/1)
-                        </button>
-                    </div>
-
-                    <!-- Quick Mode Selector (Brush) -->
-                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl">
-                        <button onclick="setMode('detail')" data-mode="detail"
-                            class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                            Chi tiết
-                        </button>
-                        <button onclick="setMode('transfer')" data-mode="transfer"
-                            class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-blue-700">
-                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                            Chuyển khoản
-                        </button>
-                        <button onclick="setMode('cash')" data-mode="cash"
-                            class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-emerald-700">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                            Tiền mặt
-                        </button>
-                        <button onclick="setMode('both')" data-mode="both"
-                            class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-indigo-700">
-                            <span class="flex -space-x-1">
-                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 ring-1 ring-white"></span>
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-1 ring-white"></span>
-                            </span>
-                            Cả hai
-                        </button>
-                        <button onclick="setMode('clear')" data-mode="clear"
-                            class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-rose-600">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-                            Xóa
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Weekday Header (Mon - Sun) -->
-                <div class="grid grid-cols-7 border-b border-slate-100 bg-slate-50/70">
-                    <div class="py-2.5 text-center text-xs font-bold text-slate-500">T2</div>
-                    <div class="py-2.5 text-center text-xs font-bold text-slate-500">T3</div>
-                    <div class="py-2.5 text-center text-xs font-bold text-slate-500">T4</div>
-                    <div class="py-2.5 text-center text-xs font-bold text-slate-500">T5</div>
-                    <div class="py-2.5 text-center text-xs font-bold text-slate-500">T6</div>
-                    <div class="py-2.5 text-center text-xs font-bold text-blue-600">T7</div>
-                    <div class="py-2.5 text-center text-xs font-bold text-rose-500">CN</div>
-                </div>
-
-                <!-- Calendar Days Grid -->
-                <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2 p-2 sm:p-4 bg-white">
-                    <!-- Day cells rendered by JS -->
-                </div>
-
-                <!-- Legend & Month Actions Footer -->
-                <div class="px-4 sm:px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-600">
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-blue-500"></span> Chuyển khoản
-                        </span>
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-emerald-500"></span> Tiền mặt
-                        </span>
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded bg-gradient-to-br from-blue-500 to-emerald-500"></span> Cả hai
-                        </span>
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded border-2 border-amber-400 bg-amber-50"></span> Hôm nay
-                        </span>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <button onclick="exportData()"
-                            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                            Xuất JSON
-                        </button>
-                        <button onclick="openConfirmClearMonth()"
-                            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-rose-200 transition flex items-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                            Xóa tháng này
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== YEARLY OVERVIEW VIEW ==================== -->
-        <section id="view-year" class="hidden space-y-6">
-            <!-- Yearly Summary Header Banner -->
-            <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-emerald-950 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-semibold mb-3">
-                            Tổng kết cả năm 2027 • 365 ngày
-                        </span>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hành trình tiết kiệm 2027</h2>
-                        <p id="year-total-vnd-banner" class="text-emerald-300 font-semibold mt-1 text-sm sm:text-base hidden"></p>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-3 sm:gap-5 shrink-0">
-                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 sm:p-4 text-center">
-                            <p class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Đã đánh dấu</p>
-                            <p id="year-stat-total" class="text-2xl sm:text-3xl font-extrabold mt-1">0</p>
-                            <p class="text-[11px] text-slate-300 mt-0.5">/ 365 ngày</p>
-                        </div>
-                        <div class="bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 rounded-2xl p-3.5 sm:p-4 text-center">
-                            <p class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Chuyển khoản</p>
-                            <p id="year-stat-transfer" class="text-2xl sm:text-3xl font-extrabold text-blue-200 mt-1">0</p>
-                            <p class="text-[11px] text-blue-200/80 mt-0.5">ngày</p>
-                        </div>
-                        <div class="bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 rounded-2xl p-3.5 sm:p-4 text-center">
-                            <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Tiền mặt</p>
-                            <p id="year-stat-cash" class="text-2xl sm:text-3xl font-extrabold text-emerald-200 mt-1">0</p>
-                            <p class="text-[11px] text-emerald-200/80 mt-0.5">ngày</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Overall Progress Bar -->
-                <div class="mt-6">
-                    <div class="flex justify-between text-xs font-semibold text-slate-300 mb-2">
-                        <span>Tỷ lệ hoàn thành năm 2027</span>
-                        <span id="year-progress-pct">0%</span>
-                    </div>
-                    <div class="w-full h-3 bg-white/15 rounded-full overflow-hidden">
-                        <div id="year-progress-bar" class="h-full bg-gradient-to-r from-blue-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 12 Months Grid -->
-            <div id="year-months-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- 12 month cards rendered by JS -->
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="py-5 text-center text-xs text-slate-400">
-        Dữ liệu được lưu tự động trên thiết bị của bạn • Sổ Tiết Kiệm 2027
-    </footer>
-
-    <!-- ==================== DAY DETAIL MODAL ==================== -->
-    <div id="day-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden modal-animate border border-slate-200">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-                <div>
-                    <p id="modal-weekday" class="text-xs font-semibold text-blue-600 uppercase tracking-wider">Thứ Sáu</p>
-                    <h3 id="modal-date-title" class="text-xl font-bold text-slate-900">1 tháng 1, 2027</h3>
-                </div>
-                <button onclick="closeDayModal()" class="w-8 h-8 rounded-full hover:bg-slate-200/70 flex items-center justify-center text-slate-500 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                </button>
-            </div>
-
-            <!-- Modal Body -->
-            <div class="p-6 space-y-5">
-                <!-- Type Toggles -->
-                <div class="space-y-3">
-                    <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 block">Loại tiết kiệm</label>
-
-                    <!-- Chuyển khoản toggle -->
-                    <button type="button" id="toggle-transfer" onclick="toggleModalType('transfer')"
-                        class="w-full p-3.5 rounded-2xl border-2 border-slate-200 flex items-center justify-between transition text-left">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-                            </div>
-                            <div>
-                                <p class="font-bold text-slate-900 text-sm">Chuyển khoản</p>
-                                <p class="text-xs text-slate-500">Ngân hàng, ví điện tử...</p>
-                            </div>
-                        </div>
-                        <div id="check-transfer" class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center transition">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-white hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        </div>
-                    </button>
-
-                    <!-- Tiền mặt toggle -->
-                    <button type="button" id="toggle-cash" onclick="toggleModalType('cash')"
-                        class="w-full p-3.5 rounded-2xl border-2 border-slate-200 flex items-center justify-between transition text-left">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-                            </div>
-                            <div>
-                                <p class="font-bold text-slate-900 text-sm">Tiền mặt</p>
-                                <p class="text-xs text-slate-500">Bỏ heo đất, ví tiền mặt...</p>
-                            </div>
-                        </div>
-                        <div id="check-cash" class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center transition">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-white hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        </div>
-                    </button>
-                </div>
-
-                <!-- Optional Amount Inputs -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="input-transfer-amount" class="block text-xs font-semibold text-blue-700 mb-1">Số tiền CK (đ)</label>
-                        <input id="input-transfer-amount" type="number" min="0" step="1000" placeholder="VD: 50000"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm font-medium transition">
-                    </div>
-                    <div>
-                        <label for="input-cash-amount" class="block text-xs font-semibold text-emerald-700 mb-1">Số tiền mặt (đ)</label>
-                        <input id="input-cash-amount" type="number" min="0" step="1000" placeholder="VD: 20000"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium transition">
-                    </div>
-                </div>
-
-                <!-- Optional Note -->
-                <div>
-                    <label for="input-note" class="block text-xs font-semibold text-slate-500 mb-1">Ghi chú (không bắt buộc)</label>
-                    <input id="input-note" type="text" placeholder="VD: Tiết kiệm tiền cà phê..."
-                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm transition">
-                </div>
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-3">
-                <button type="button" onclick="deleteCurrentModalDay()"
-                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
-                    Xóa ngày này
-                </button>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeDayModal()"
-                        class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/60 transition">
-                        Hủy
-                    </button>
-                    <button type="button" onclick="saveDayModal()"
-                        class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition">
-                        Lưu lại
-                    </button>
-                </div>
-            </div>
-        </div>
+      </div>
+      <div class="view-switch">
+        <button id="btnViewMonth" class="active" onclick="setView('month')">Tháng</button>
+        <button id="btnViewYear" onclick="setView('year')">2027</button>
+      </div>
     </div>
 
-    <!-- ==================== CONFIRM CLEAR MONTH MODAL ==================== -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 modal-animate border border-slate-200 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-            </div>
-            <h3 class="text-lg font-bold text-slate-900">Xóa dữ liệu tháng?</h3>
-            <p id="confirm-modal-desc" class="text-sm text-slate-500 mt-1.5">Toàn bộ dấu tích trong tháng này sẽ bị xóa.</p>
-            <div class="mt-6 flex items-center gap-3">
-                <button onclick="closeConfirmModal()"
-                    class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-                    Hủy
-                </button>
-                <button onclick="confirmClearMonth()"
-                    class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">
-                    Xóa ngay
-                </button>
-            </div>
+    <!-- Thống kê -->
+    <div class="stats-grid">
+      <div class="stat-card full">
+        <div class="stat-label" id="statTotalLabel">Tổng ngày tiết kiệm</div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;">
+          <div><span class="stat-value" id="statTotalDays">0</span> <span class="stat-sub" id="statTotalOutOf">/ 31 ngày</span></div>
+          <div class="stat-sub" id="statPercent" style="font-weight:700;color:var(--accent);">0%</div>
         </div>
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label bank-text">Chuyển khoản</div>
+        <div class="stat-value bank-text" id="statBankDays">0</div>
+        <div class="stat-sub" id="statBankMoney">0đ</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label cash-text">Tiền mặt</div>
+        <div class="stat-value cash-text" id="statCashDays">0</div>
+        <div class="stat-sub" id="statCashMoney">0đ</div>
+      </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
-        <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg flex items-center gap-2">
-            <span id="toast-text">Đã lưu</span>
+    <!-- Chế độ Tháng -->
+    <div id="monthSection" class="card">
+      <div class="month-nav">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h2 id="monthTitle">Tháng 1, 2027</h2>
+          <button class="btn-today" onclick="goToday()">1/1</button>
         </div>
+        <div class="nav-btns">
+          <button class="btn-icon" onclick="changeMonth(-1)">‹</button>
+          <button class="btn-icon" onclick="changeMonth(1)">›</button>
+        </div>
+      </div>
+
+      <div class="brush-bar">
+        <button class="brush-btn active" data-mode="bank" onclick="setMode('bank')">
+          <span class="dot bank"></span> Chuyển khoản
+        </button>
+        <button class="brush-btn" data-mode="cash" onclick="setMode('cash')">
+          <span class="dot cash"></span> Tiền mặt
+        </button>
+        <button class="brush-btn" data-mode="both" onclick="setMode('both')">
+          <span class="dot bank"></span><span class="dot cash" style="margin-left:-3px;"></span> Cả hai
+        </button>
+        <button class="brush-btn" data-mode="detail" onclick="setMode('detail')">
+          Chi tiết
+        </button>
+        <button class="brush-btn" data-mode="erase" onclick="setMode('erase')">
+          Xóa
+        </button>
+      </div>
+
+      <div class="weekdays">
+        <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div>
+        <div class="sat">T7</div><div class="sun">CN</div>
+      </div>
+      <div id="daysGrid" class="days-grid"></div>
     </div>
 
-    <script>
-        // ============================================================
-        // CONSTANTS & STATE
-        // ============================================================
-        const YEAR = 2027;
-        const STORAGE_KEY = 'so_tiet_kiem_2027_v1';
-        const TODAY = { year: 2027, month: 0, day: 1 }; // Friday, January 1, 2027
-
-        const MONTH_NAMES = [
-            'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4',
-            'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8',
-            'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
-        ];
-
-        const WEEKDAY_NAMES_VI = [
-            'Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'
-        ];
-
-        // State: savingsData[key] = { transfer: bool, cash: bool, transferAmount: number, cashAmount: number, note: string }
-        // Key format: "YYYY-MM-DD" (month 01..12, day 01..31)
-        let savingsData = {};
-        let currentMonth = 0; // 0 = Jan 2027
-        let currentView = 'month'; // 'month' | 'year'
-        let currentMode = 'detail'; // 'detail' | 'transfer' | 'cash' | 'both' | 'clear'
-
-        // Modal working state
-        let modalDateKey = null;
-        let modalTransfer = false;
-        let modalCash = false;
-
-        // ============================================================
-        // HELPERS
-        // ============================================================
-        function pad2(n) {
-            return String(n).padStart(2, '0');
-        }
-
-        function getDateKey(monthIdx, day) {
-            return `${YEAR}-${pad2(monthIdx + 1)}-${pad2(day)}`;
-        }
-
-        function getDaysInMonth(monthIdx) {
-            // Exact day counts for 2027 (non-leap year -> Feb has 28 days)
-            return new Date(YEAR, monthIdx + 1, 0).getDate();
-        }
-
-        function getFirstWeekdayMonStart(monthIdx) {
-            // Returns 0 = Monday, 1 = Tuesday, ..., 6 = Sunday
-            const jsDay = new Date(YEAR, monthIdx, 1).getDay(); // 0 = Sun, 1 = Mon, ...
-            return (jsDay + 6) % 7;
-        }
-
-        function formatVND(amount) {
-            if (!amount || amount <= 0) return '';
-            return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
-        }
-
-        function loadData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) savingsData = JSON.parse(raw) || {};
-            } catch (e) {
-                savingsData = {};
-            }
-        }
-
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(savingsData));
-            } catch (e) {
-                showToast('Không thể lưu dữ liệu trên trình duyệt này');
-            }
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            const text = document.getElementById('toast-text');
-            text.textContent = msg;
-            toast.classList.remove('opacity-0', 'translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-2');
-            }, 2200);
-        }
-
-        // ============================================================
-        // VIEW & NAVIGATION
-        // ============================================================
-        function switchView(view) {
-            currentView = view;
-            const monthSection = document.getElementById('view-month');
-            const yearSection = document.getElementById('view-year');
-            const tabMonth = document.getElementById('tab-month');
-            const tabYear = document.getElementById('tab-year');
-
-            if (view === 'month') {
-                monthSection.classList.remove('hidden');
-                yearSection.classList.add('hidden');
-                tabMonth.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5';
-                tabYear.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
-                renderMonthView();
-            } else {
-                monthSection.classList.add('hidden');
-                yearSection.classList.remove('hidden');
-                tabYear.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5';
-                tabMonth.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
-                renderYearView();
-            }
-        }
-
-        function selectMonth(monthIdx) {
-            currentMonth = monthIdx;
-            if (currentView !== 'month') {
-                switchView('month');
-            } else {
-                renderMonthView();
-            }
-            // Scroll active pill into view
-            const pill = document.getElementById(`month-pill-${monthIdx}`);
-            if (pill) pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
-
-        function changeMonth(delta) {
-            currentMonth = (currentMonth + delta + 12) % 12;
-            renderMonthView();
-            const pill = document.getElementById(`month-pill-${currentMonth}`);
-            if (pill) pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
-
-        function goToToday() {
-            currentMonth = TODAY.month;
-            renderMonthView();
-            const pill = document.getElementById(`month-pill-${currentMonth}`);
-            if (pill) pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
-
-        function setMode(mode) {
-            currentMode = mode;
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                const isActive = btn.dataset.mode === mode;
-                if (isActive) {
-                    btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-                    btn.classList.remove('text-slate-600');
-                } else {
-                    btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-                    btn.classList.add('text-slate-600');
-                }
-            });
-        }
-
-        // ============================================================
-        // RENDER MONTH VIEW
-        // ============================================================
-        function renderMonthPills() {
-            const container = document.getElementById('month-pills');
-            container.innerHTML = MONTH_NAMES.map((name, idx) => {
-                const active = idx === currentMonth;
-                return `
-                    <button id="month-pill-${idx}" onclick="selectMonth(${idx})"
-                        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition shrink-0 ${
-                            active
-                                ? 'bg-slate-900 text-white shadow-sm'
-                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                        }">
-                        T${idx + 1}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function getMonthStats(monthIdx) {
-            const days = getDaysInMonth(monthIdx);
-            let markedDays = 0;
-            let transferDays = 0;
-            let cashDays = 0;
-            let transferVnd = 0;
-            let cashVnd = 0;
-
-            for (let d = 1; d <= days; d++) {
-                const entry = savingsData[getDateKey(monthIdx, d)];
-                if (!entry) continue;
-                const hasT = !!entry.transfer;
-                const hasC = !!entry.cash;
-                if (hasT || hasC) markedDays++;
-                if (hasT) {
-                    transferDays++;
-                    transferVnd += Number(entry.transferAmount) || 0;
-                }
-                if (hasC) {
-                    cashDays++;
-                    cashVnd += Number(entry.cashAmount) || 0;
-                }
-            }
-            return { days, markedDays, transferDays, cashDays, transferVnd, cashVnd };
-        }
-
-        function renderMonthView() {
-            renderMonthPills();
-
-            const stats = getMonthStats(currentMonth);
-            const pct = stats.days > 0 ? Math.round((stats.markedDays / stats.days) * 100) : 0;
-
-            // Update title & summary cards
-            document.getElementById('calendar-title').textContent = `${MONTH_NAMES[currentMonth]}, ${YEAR}`;
-            document.getElementById('stat-total-days').textContent = stats.markedDays;
-            document.getElementById('stat-days-in-month').textContent = `/ ${stats.days} ngày`;
-            document.getElementById('stat-progress-pct').textContent = `${pct}%`;
-            document.getElementById('stat-progress-bar').style.width = `${pct}%`;
-
-            document.getElementById('stat-transfer-days').textContent = stats.transferDays;
-            document.getElementById('stat-cash-days').textContent = stats.cashDays;
-
-            document.getElementById('stat-transfer-vnd').textContent = formatVND(stats.transferVnd);
-            document.getElementById('stat-cash-vnd').textContent = formatVND(stats.cashVnd);
-
-            const totalVndEl = document.getElementById('stat-month-total-vnd');
-            const totalVnd = stats.transferVnd + stats.cashVnd;
-            if (totalVnd > 0) {
-                totalVndEl.textContent = `Tổng tiền: ${formatVND(totalVnd)}`;
-                totalVndEl.classList.remove('hidden');
-            } else {
-                totalVndEl.classList.add('hidden');
-            }
-
-            // Build Calendar Grid (Mon-Sun)
-            const grid = document.getElementById('calendar-grid');
-            const firstWeekday = getFirstWeekdayMonStart(currentMonth);
-            let html = '';
-
-            // Leading blank cells
-            for (let i = 0; i < firstWeekday; i++) {
-                html += `<div class="min-h-[64px] sm:min-h-[84px] rounded-xl bg-slate-50/40"></div>`;
-            }
-
-            // Day cells
-            for (let d = 1; d <= stats.days; d++) {
-                const key = getDateKey(currentMonth, d);
-                const entry = savingsData[key] || {};
-                const hasT = !!entry.transfer;
-                const hasC = !!entry.cash;
-                const hasNote = !!(entry.note && entry.note.trim());
-                const dayTotalVnd = (hasT ? (Number(entry.transferAmount) || 0) : 0) + (hasC ? (Number(entry.cashAmount) || 0) : 0);
-                const isToday = currentMonth === TODAY.month && d === TODAY.day;
-
-                // Determine cell visual styling based on transfer/cash status
-                let cellBg = 'bg-white hover:bg-slate-50 border-slate-200/80';
-                let numColor = 'text-slate-700';
-
-                if (hasT && hasC) {
-                    cellBg = 'bg-gradient-to-br from-blue-50 via-white to-emerald-50 border-indigo-300 shadow-sm';
-                    numColor = 'text-slate-900 font-bold';
-                } else if (hasT) {
-                    cellBg = 'bg-blue-50/90 hover:bg-blue-100/70 border-blue-300 shadow-sm';
-                    numColor = 'text-blue-900 font-bold';
-                } else if (hasC) {
-                    cellBg = 'bg-emerald-50/90 hover:bg-emerald-100/70 border-emerald-300 shadow-sm';
-                    numColor = 'text-emerald-900 font-bold';
-                }
-
-                const todayRing = isToday ? 'ring-2 ring-amber-400 ring-offset-1' : '';
-
-                // Badges inside cell
-                let badgesHtml = '';
-                if (hasT && hasC) {
-                    badgesHtml = `
-                        <div class="flex items-center gap-1 mt-auto">
-                            <span class="px-1.5 py-0.5 rounded-md bg-blue-500 text-white text-[10px] font-bold leading-none">CK</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-bold leading-none">TM</span>
-                        </div>
-                    `;
-                } else if (hasT) {
-                    badgesHtml = `
-                        <div class="flex items-center gap-1 mt-auto">
-                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-blue-500 text-white text-[10px] font-bold leading-none">
-                                <span class="hidden sm:inline">Chuyển khoản</span>
-                                <span class="sm:hidden">CK</span>
-                            </span>
-                        </div>
-                    `;
-                } else if (hasC) {
-                    badgesHtml = `
-                        <div class="flex items-center gap-1 mt-auto">
-                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-bold leading-none">
-                                <span class="hidden sm:inline">Tiền mặt</span>
-                                <span class="sm:hidden">TM</span>
-                            </span>
-                        </div>
-                    `;
-                }
-
-                html += `
-                    <button type="button" onclick="handleDayClick(${d})"
-                        class="day-cell min-h-[64px] sm:min-h-[84px] p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between cursor-pointer relative ${cellBg} ${todayRing}">
-                        <div class="flex items-start justify-between w-full gap-1">
-                            <span class="text-xs sm:text-sm ${numColor} leading-none ${isToday ? 'bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-md font-bold' : ''}">
-                                ${d}
-                            </span>
-                            ${hasNote ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" title="Có ghi chú"></span>` : ''}
-                        </div>
-                        ${dayTotalVnd > 0 ? `<div class="text-[10px] font-semibold text-slate-600 truncate hidden sm:block mt-1">${formatVND(dayTotalVnd)}</div>` : ''}
-                        ${badgesHtml}
-                    </button>
-                `;
-            }
-
-            grid.innerHTML = html;
-        }
-
-        // ============================================================
-        // DAY INTERACTION & MODAL
-        // ============================================================
-        function handleDayClick(day) {
-            const key = getDateKey(currentMonth, day);
-
-            if (currentMode === 'detail') {
-                openDayModal(currentMonth, day);
-                return;
-            }
-
-            const existing = savingsData[key] || { transfer: false, cash: false, transferAmount: 0, cashAmount: 0, note: '' };
-
-            if (currentMode === 'transfer') {
-                existing.transfer = !existing.transfer;
-            } else if (currentMode === 'cash') {
-                existing.cash = !existing.cash;
-            } else if (currentMode === 'both') {
-                const alreadyBoth = existing.transfer && existing.cash;
-                existing.transfer = !alreadyBoth;
-                existing.cash = !alreadyBoth;
-            } else if (currentMode === 'clear') {
-                delete savingsData[key];
-                saveData();
-                renderMonthView();
-                return;
-            }
-
-            if (!existing.transfer && !existing.cash && !existing.note && !existing.transferAmount && !existing.cashAmount) {
-                delete savingsData[key];
-            } else {
-                savingsData[key] = existing;
-            }
-
-            saveData();
-            renderMonthView();
-        }
-
-        function openDayModal(monthIdx, day) {
-            modalDateKey = getDateKey(monthIdx, day);
-            const dateObj = new Date(YEAR, monthIdx, day);
-            const entry = savingsData[modalDateKey] || {};
-
-            modalTransfer = !!entry.transfer;
-            modalCash = !!entry.cash;
-
-            document.getElementById('modal-weekday').textContent = WEEKDAY_NAMES_VI[dateObj.getDay()];
-            document.getElementById('modal-date-title').textContent = `${day} ${MONTH_NAMES[monthIdx].toLowerCase()}, ${YEAR}`;
-            document.getElementById('input-transfer-amount').value = entry.transferAmount || '';
-            document.getElementById('input-cash-amount').value = entry.cashAmount || '';
-            document.getElementById('input-note').value = entry.note || '';
-
-            updateModalToggleUI();
-
-            const modal = document.getElementById('day-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeDayModal() {
-            const modal = document.getElementById('day-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            modalDateKey = null;
-        }
-
-        function toggleModalType(type) {
-            if (type === 'transfer') modalTransfer = !modalTransfer;
-            if (type === 'cash') modalCash = !modalCash;
-            updateModalToggleUI();
-        }
-
-        function updateModalToggleUI() {
-            const tBtn = document.getElementById('toggle-transfer');
-            const tChk = document.getElementById('check-transfer');
-            const cBtn = document.getElementById('toggle-cash');
-            const cChk = document.getElementById('check-cash');
-
-            if (modalTransfer) {
-                tBtn.className = 'w-full p-3.5 rounded-2xl border-2 border-blue-500 bg-blue-50/70 flex items-center justify-between transition text-left';
-                tChk.className = 'w-6 h-6 rounded-full bg-blue-500 border-2 border-blue-500 flex items-center justify-center transition';
-                tChk.querySelector('svg').classList.remove('hidden');
-            } else {
-                tBtn.className = 'w-full p-3.5 rounded-2xl border-2 border-slate-200 hover:border-blue-300 flex items-center justify-between transition text-left';
-                tChk.className = 'w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center transition';
-                tChk.querySelector('svg').classList.add('hidden');
-            }
-
-            if (modalCash) {
-                cBtn.className = 'w-full p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 flex items-center justify-between transition text-left';
-                cChk.className = 'w-6 h-6 rounded-full bg-emerald-500 border-2 border-emerald-500 flex items-center justify-center transition';
-                cChk.querySelector('svg').classList.remove('hidden');
-            } else {
-                cBtn.className = 'w-full p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-300 flex items-center justify-between transition text-left';
-                cChk.className = 'w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center transition';
-                cChk.querySelector('svg').classList.add('hidden');
-            }
-        }
-
-        function saveDayModal() {
-            if (!modalDateKey) return;
-            const transferAmount = Number(document.getElementById('input-transfer-amount').value) || 0;
-            const cashAmount = Number(document.getElementById('input-cash-amount').value) || 0;
-            const note = document.getElementById('input-note').value.trim();
-
-            // Auto-check type if user typed an amount
-            if (transferAmount > 0) modalTransfer = true;
-            if (cashAmount > 0) modalCash = true;
-
-            if (!modalTransfer && !modalCash && !note && transferAmount === 0 && cashAmount === 0) {
-                delete savingsData[modalDateKey];
-            } else {
-                savingsData[modalDateKey] = {
-                    transfer: modalTransfer,
-                    cash: modalCash,
-                    transferAmount,
-                    cashAmount,
-                    note
-                };
-            }
-
-            saveData();
-            closeDayModal();
-            renderMonthView();
-            showToast('Đã cập nhật ngày tiết kiệm');
-        }
-
-        function deleteCurrentModalDay() {
-            if (!modalDateKey) return;
-            delete savingsData[modalDateKey];
-            saveData();
-            closeDayModal();
-            renderMonthView();
-            showToast('Đã xóa đánh dấu');
-        }
-
-        // ============================================================
-        // RENDER YEARLY OVERVIEW
-        // ============================================================
-        function renderYearView() {
-            let totalDays = 0;
-            let totalTransfer = 0;
-            let totalCash = 0;
-            let totalVnd = 0;
-
-            const grid = document.getElementById('year-months-grid');
-            let cardsHtml = '';
-
-            for (let m = 0; m < 12; m++) {
-                const s = getMonthStats(m);
-                const pct = Math.round((s.markedDays / s.days) * 100);
-                totalDays += s.markedDays;
-                totalTransfer += s.transferDays;
-                totalCash += s.cashDays;
-                totalVnd += s.transferVnd + s.cashVnd;
-
-                cardsHtml += `
-                    <button type="button" onclick="selectMonth(${m})"
-                        class="bg-white rounded-2xl border border-slate-200/80 hover:border-blue-300 shadow-sm hover:shadow-md p-5 text-left transition flex flex-col justify-between group">
-                        <div class="flex items-start justify-between gap-2 w-full">
-                            <div>
-                                <h3 class="text-base font-bold text-slate-900 group-hover:text-blue-700 transition">${MONTH_NAMES[m]}</h3>
-                                <p class="text-xs text-slate-400 font-medium">${s.days} ngày</p>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${pct > 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-500'}">
-                                ${pct}%
-                            </span>
-                        </div>
-
-                        <div class="mt-4 w-full">
-                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
-                                <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all" style="width: ${pct}%"></div>
-                            </div>
-                            <div class="flex items-center justify-between text-xs font-semibold">
-                                <span class="text-slate-700">${s.markedDays}/${s.days} ngày</span>
-                                <div class="flex items-center gap-2.5">
-                                    <span class="inline-flex items-center gap-1 text-blue-600">
-                                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>${s.transferDays}
-                                    </span>
-                                    <span class="inline-flex items-center gap-1 text-emerald-600">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>${s.cashDays}
-                                    </span>
-                                </div>
-                            </div>
-                            ${(s.transferVnd + s.cashVnd) > 0
-                                ? `<p class="mt-2 pt-2 border-t border-slate-100 text-xs font-bold text-slate-600">${formatVND(s.transferVnd + s.cashVnd)}</p>`
-                                : ''
-                            }
-                        </div>
-                    </button>
-                `;
-            }
-
-            grid.innerHTML = cardsHtml;
-
-            // Yearly banner stats
-            const yearPct = Math.round((totalDays / 365) * 100);
-            document.getElementById('year-stat-total').textContent = totalDays;
-            document.getElementById('year-stat-transfer').textContent = totalTransfer;
-            document.getElementById('year-stat-cash').textContent = totalCash;
-            document.getElementById('year-progress-pct').textContent = `${yearPct}%`;
-            document.getElementById('year-progress-bar').style.width = `${yearPct}%`;
-
-            const bannerVnd = document.getElementById('year-total-vnd-banner');
-            if (totalVnd > 0) {
-                bannerVnd.textContent = `Tổng số tiền đã ghi nhận: ${formatVND(totalVnd)}`;
-                bannerVnd.classList.remove('hidden');
-            } else {
-                bannerVnd.classList.add('hidden');
-            }
-        }
-
-        // ============================================================
-        // UTILITIES: CLEAR MONTH & EXPORT
-        // ============================================================
-        function openConfirmClearMonth() {
-            document.getElementById('confirm-modal-desc').textContent =
-                `Toàn bộ dấu tích trong ${MONTH_NAMES[currentMonth]}, ${YEAR} sẽ bị xóa.`;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function confirmClearMonth() {
-            const days = getDaysInMonth(currentMonth);
-            for (let d = 1; d <= days; d++) {
-                delete savingsData[getDateKey(currentMonth, d)];
-            }
-            saveData();
-            closeConfirmModal();
-            renderMonthView();
-            showToast(`Đã xóa dữ liệu ${MONTH_NAMES[currentMonth]}`);
-        }
-
-        function exportData() {
-            const dataStr = JSON.stringify(savingsData, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `so-tiet-kiem-2027.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Đã xuất file JSON');
-        }
-
-        // Close modals on backdrop click
-        document.getElementById('day-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'day-modal') closeDayModal();
-        });
-        document.getElementById('confirm-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'confirm-modal') closeConfirmModal();
-        });
-
-        // ============================================================
-        // INITIALIZE APP
-        // ============================================================
-        window.onload = function () {
-            loadData();
-            renderMonthView();
+    <!-- Chế độ Cả năm -->
+    <div id="yearSection" class="card hidden">
+      <h2 style="margin:0 0 12px 0;font-size:18px;">Tổng quan năm 2027</h2>
+      <div id="yearGrid" class="year-grid"></div>
+    </div>
+
+    <!-- Tác vụ -->
+    <div class="actions">
+      <button class="btn-sec" onclick="exportData()">Xuất sao lưu JSON</button>
+      <button class="btn-sec btn-danger" onclick="clearMonth()">Xóa tháng này</button>
+    </div>
+  </div>
+
+  <!-- Modal Chi tiết -->
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3 id="modalTitle">Ngày 1/1/2027</h3>
+      <div class="toggle-row">
+        <button id="mBankBtn" class="toggle-btn bank" onclick="toggleModalType('bank')">
+          <span class="dot bank"></span> Chuyển khoản
+        </button>
+        <button id="mCashBtn" class="toggle-btn cash" onclick="toggleModalType('cash')">
+          <span class="dot cash"></span> Tiền mặt
+        </button>
+      </div>
+      <div class="field">
+        <label>Số tiền (VNĐ - không bắt buộc)</label>
+        <input id="mAmount" type="number" inputmode="numeric" placeholder="Ví dụ: 50000" />
+      </div>
+      <div class="field">
+        <label>Ghi chú (không bắt buộc)</label>
+        <input id="mNote" type="text" placeholder="Ví dụ: Bỏ heo, lương..." />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sec" onclick="closeModal()">Hủy</button>
+        <button class="btn-primary" onclick="saveModal()">Lưu lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const YEAR = 2027;
+    const STORAGE_KEY = "so_tiet_kiem_2027_v2";
+    let memoryFallback = {};
+    let state = loadData();
+    let currentMonth = 0; // 0 = Tháng 1, 11 = Tháng 12
+    let currentMode = "bank";
+    let currentView = "month";
+    let editingKey = null;
+    let modalBank = false;
+    let modalCash = false;
+
+    // Bọc an toàn localStorage (tránh lỗi sandbox / Safari riêng tư)
+    function loadData() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return memoryFallback;
+      }
+    }
+
+    function saveData() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        memoryFallback = state;
+      }
+    }
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function dateKey(monthIdx, day) {
+      return `${YEAR}-${pad(monthIdx + 1)}-${pad(day)}`;
+    }
+
+    function daysInMonth(monthIdx) {
+      return new Date(YEAR, monthIdx + 1, 0).getDate();
+    }
+
+    // Thứ 2 = 0 ... Chủ nhật = 6
+    function firstDayOffset(monthIdx) {
+      const jsDay = new Date(YEAR, monthIdx, 1).getDay();
+      return (jsDay + 6) % 7;
+    }
+
+    function formatMoney(v) {
+      return (Number(v) || 0).toLocaleString("vi-VN") + "đ";
+    }
+
+    function setView(view) {
+      currentView = view;
+      document.getElementById("btnViewMonth").classList.toggle("active", view === "month");
+      document.getElementById("btnViewYear").classList.toggle("active", view === "year");
+      document.getElementById("monthSection").classList.toggle("hidden", view !== "month");
+      document.getElementById("yearSection").classList.toggle("hidden", view !== "year");
+      render();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll(".brush-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+    }
+
+    function changeMonth(delta) {
+      currentMonth = Math.max(0, Math.min(11, currentMonth + delta));
+      render();
+    }
+
+    function goToday() {
+      const now = new Date();
+      currentMonth = now.getFullYear() === YEAR ? now.getMonth() : 0;
+      setView("month");
+    }
+
+    function handleDayClick(monthIdx, day) {
+      const key = dateKey(monthIdx, day);
+      if (currentMode === "detail") {
+        openModal(monthIdx, day);
+        return;
+      }
+      const existing = state[key] || { bank: false, cash: false, amount: 0, note: "" };
+
+      if (currentMode === "bank") {
+        existing.bank = !existing.bank;
+      } else if (currentMode === "cash") {
+        existing.cash = !existing.cash;
+      } else if (currentMode === "both") {
+        const bothOn = existing.bank && existing.cash;
+        existing.bank = !bothOn;
+        existing.cash = !bothOn;
+      } else if (currentMode === "erase") {
+        delete state[key];
+        saveData();
+        render();
+        return;
+      }
+
+      if (!existing.bank && !existing.cash) {
+        delete state[key];
+      } else {
+        state[key] = existing;
+      }
+      saveData();
+      render();
+    }
+
+    function openModal(monthIdx, day) {
+      editingKey = dateKey(monthIdx, day);
+      const item = state[editingKey] || { bank: false, cash: false, amount: "", note: "" };
+      modalBank = !!item.bank;
+      modalCash = !!item.cash;
+      document.getElementById("modalTitle").textContent = `Ngày ${day}/${monthIdx + 1}/${YEAR}`;
+      document.getElementById("mAmount").value = item.amount || "";
+      document.getElementById("mNote").value = item.note || "";
+      updateModalButtons();
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function toggleModalType(type) {
+      if (type === "bank") modalBank = !modalBank;
+      if (type === "cash") modalCash = !modalCash;
+      updateModalButtons();
+    }
+
+    function updateModalButtons() {
+      document.getElementById("mBankBtn").classList.toggle("active", modalBank);
+      document.getElementById("mCashBtn").classList.toggle("active", modalCash);
+    }
+
+    function closeModal() {
+      document.getElementById("detailModal").classList.remove("open");
+      editingKey = null;
+    }
+
+    function saveModal() {
+      if (!editingKey) return;
+      if (!modalBank && !modalCash) {
+        delete state[editingKey];
+      } else {
+        state[editingKey] = {
+          bank: modalBank,
+          cash: modalCash,
+          amount: Number(document.getElementById("mAmount").value) || 0,
+          note: document.getElementById("mNote").value.trim()
         };
-    </script>
+      }
+      saveData();
+      closeModal();
+      render();
+    }
+
+    function renderStats() {
+      const isYear = currentView === "year";
+      const totalDaysInScope = isYear ? 365 : daysInMonth(currentMonth);
+      let savedDays = 0, bankDays = 0, cashDays = 0, bankMoney = 0, cashMoney = 0;
+
+      for (let m = 0; m < 12; m++) {
+        if (!isYear && m !== currentMonth) continue;
+        const dim = daysInMonth(m);
+        for (let d = 1; d <= dim; d++) {
+          const item = state[dateKey(m, d)];
+          if (!item) continue;
+          if (item.bank || item.cash) savedDays++;
+          if (item.bank) {
+            bankDays++;
+            bankMoney += (item.cash ? (item.amount || 0) / 2 : (item.amount || 0));
+          }
+          if (item.cash) {
+            cashDays++;
+            cashMoney += (item.bank ? (item.amount || 0) / 2 : (item.amount || 0));
+          }
+        }
+      }
+
+      const pct = Math.round((savedDays / totalDaysInScope) * 100);
+      document.getElementById("statTotalLabel").textContent = isYear
+        ? "Tổng ngày tiết kiệm năm 2027"
+        : `Tổng ngày tiết kiệm tháng ${currentMonth + 1}`;
+      document.getElementById("statTotalDays").textContent = savedDays;
+      document.getElementById("statTotalOutOf").textContent = `/ ${totalDaysInScope} ngày`;
+      document.getElementById("statPercent").textContent = pct + "%";
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("statBankDays").textContent = bankDays;
+      document.getElementById("statCashDays").textContent = cashDays;
+      document.getElementById("statBankMoney").textContent = formatMoney(bankMoney);
+      document.getElementById("statCashMoney").textContent = formatMoney(cashMoney);
+    }
+
+    function renderMonth() {
+      document.getElementById("monthTitle").textContent = `Tháng ${currentMonth + 1}, ${YEAR}`;
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = "";
+
+      const offset = firstDayOffset(currentMonth);
+      for (let i = 0; i < offset; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        grid.appendChild(empty);
+      }
+
+      const dim = daysInMonth(currentMonth);
+      const now = new Date();
+      for (let d = 1; d <= dim; d++) {
+        const item = state[dateKey(currentMonth, d)];
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+
+        if (now.getFullYear() === YEAR && now.getMonth() === currentMonth && now.getDate() === d) {
+          cell.classList.add("today");
+        }
+        if (item?.bank && item?.cash) cell.classList.add("has-both");
+        else if (item?.bank) cell.classList.add("has-bank");
+        else if (item?.cash) cell.classList.add("has-cash");
+
+        const num = document.createElement("div");
+        num.className = "day-num";
+        num.textContent = d;
+
+        const markers = document.createElement("div");
+        markers.className = "markers";
+        if (item?.bank) {
+          const b = document.createElement("span");
+          b.className = "dot bank";
+          markers.appendChild(b);
+        }
+        if (item?.cash) {
+          const c = document.createElement("span");
+          c.className = "dot cash";
+          markers.appendChild(c);
+        }
+
+        cell.appendChild(num);
+        cell.appendChild(markers);
+        cell.onclick = () => handleDayClick(currentMonth, d);
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderYear() {
+      const grid = document.getElementById("yearGrid");
+      grid.innerHTML = "";
+
+      for (let m = 0; m < 12; m++) {
+        const card = document.createElement("div");
+        card.className = "mini-month";
+        card.onclick = () => {
+          currentMonth = m;
+          setView("month");
+        };
+
+        const dim = daysInMonth(m);
+        let count = 0;
+        for (let d = 1; d <= dim; d++) {
+          const it = state[dateKey(m, d)];
+          if (it && (it.bank || it.cash)) count++;
+        }
+
+        const head = document.createElement("div");
+        head.className = "mini-month-head";
+        head.innerHTML = `<span>Tháng ${m + 1}</span><span style="color:var(--muted);font-weight:600;">${count}/${dim}</span>`;
+
+        const dots = document.createElement("div");
+        dots.className = "mini-dots";
+        const offset = firstDayOffset(m);
+        for (let i = 0; i < offset; i++) {
+          const e = document.createElement("div");
+          e.className = "mini-dot empty";
+          dots.appendChild(e);
+        }
+        for (let d = 1; d <= dim; d++) {
+          const it = state[dateKey(m, d)];
+          const dot = document.createElement("div");
+          dot.className = "mini-dot";
+          if (it?.bank && it?.cash) dot.classList.add("both");
+          else if (it?.bank) dot.classList.add("bank");
+          else if (it?.cash) dot.classList.add("cash");
+          dots.appendChild(dot);
+        }
+
+        card.appendChild(head);
+        card.appendChild(dots);
+        grid.appendChild(card);
+      }
+    }
+
+    function clearMonth() {
+      if (!confirm(`Xóa toàn bộ đánh dấu của Tháng ${currentMonth + 1}, ${YEAR}?`)) return;
+      const dim = daysInMonth(currentMonth);
+      for (let d = 1; d <= dim; d++) {
+        delete state[dateKey(currentMonth, d)];
+      }
+      saveData();
+      render();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "so-tiet-kiem-2027-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      renderStats();
+      if (currentView === "month") renderMonth();
+      else renderYear();
+    }
+
+    render();
+  </script>
 </body>
 </html>
